@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#173d4f">
+  <title>応用情報ポケット教科書</title>
+  <style>
+    :root {
+      --navy: #173d4f;
+      --navy-dark: #102f3d;
+      --teal: #197b77;
+      --teal-dark: #12635f;
+      --teal-soft: #e6f4f2;
+      --blue-soft: #eaf2f7;
+      --amber: #e5a32d;
+      --amber-soft: #fff4db;
+      --red: #b34848;
+      --red-soft: #fff0f0;
+      --green: #237653;
+      --green-soft: #e9f6ef;
+      --ink: #24343d;
+      --muted: #63747d;
+      --line: #dce5e8;
+      --surface: #ffffff;
+      --background: #f3f6f7;
+      --shadow: 0 8px 24px rgba(23, 61, 79, 0.08);
+      --radius: 18px;
+    }
+
+    * { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      color: var(--ink);
+      background: var(--background);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans JP", "Hiragino Kaku Gothic ProN", Meiryo, sans-serif;
+      line-height: 1.75;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    button, a { font: inherit; }
+    button { color: inherit; }
+
+    .app-shell {
+      width: min(100%, 760px);
+      min-height: 100vh;
+      margin: 0 auto;
+      background: var(--background);
+    }
+
+    .app-header {
+      position: sticky;
+      top: 0;
+      z-index: 10;
+      display: grid;
+      grid-template-columns: 44px 1fr 44px;
+      align-items: center;
+      min-height: 64px;
+      padding: 8px 16px;
+      color: #fff;
+      background: rgba(23, 61, 79, 0.97);
+      box-shadow: 0 2px 12px rgba(16, 47, 61, 0.16);
+      backdrop-filter: blur(10px);
+    }
+
+    .header-title {
+      margin: 0;
+      overflow: hidden;
+      font-size: 1rem;
+      font-weight: 700;
+      text-align: center;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .icon-button {
+      display: inline-grid;
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      place-items: center;
+      color: inherit;
+      background: transparent;
+      border: 0;
+      border-radius: 12px;
+      cursor: pointer;
+    }
+
+    .icon-button:hover { background: rgba(255, 255, 255, 0.12); }
+    .icon-button.hidden { visibility: hidden; }
+    .icon-button svg { width: 23px; height: 23px; }
+
+    main { padding: 20px 16px 48px; }
+
+    .screen { animation: fade-in 180ms ease-out; }
+    @keyframes fade-in { from { opacity: 0; transform: translateY(3px); } }
+
+    h1, h2, h3, p { margin-top: 0; }
+    h1 { font-size: clamp(1.65rem, 5vw, 2.15rem); line-height: 1.35; }
+    h2 { font-size: 1.35rem; line-height: 1.45; }
+    h3 { font-size: 1.05rem; line-height: 1.5; }
+
+    .eyebrow {
+      margin-bottom: 6px;
+      color: var(--teal);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+    }
+
+    .muted { color: var(--muted); }
+    .small { font-size: 0.86rem; }
+
+    .hero {
+      position: relative;
+      overflow: hidden;
+      padding: 28px 24px;
+      color: #fff;
+      background: linear-gradient(135deg, var(--navy) 0%, #205f68 100%);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .hero::after {
+      position: absolute;
+      right: -35px;
+      bottom: -65px;
+      width: 170px;
+      height: 170px;
+      content: "";
+      background: rgba(255, 255, 255, 0.07);
+      border-radius: 50%;
+    }
+
+    .hero .eyebrow { color: #aee2db; }
+    .hero h1 { margin-bottom: 10px; }
+    .hero p { max-width: 520px; margin-bottom: 0; color: #e2eef0; }
+
+    .section { margin-top: 26px; }
+
+    .section-heading {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 12px;
+    }
+
+    .section-heading h2 { margin-bottom: 0; }
+
+    .card {
+      padding: 20px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+    }
+
+    .recommend-card {
+      display: grid;
+      grid-template-columns: 48px 1fr;
+      gap: 14px;
+      align-items: start;
+    }
+
+    .recommend-icon, .category-icon {
+      display: grid;
+      width: 48px;
+      height: 48px;
+      color: var(--teal-dark);
+      font-size: 1.25rem;
+      font-weight: 800;
+      place-items: center;
+      background: var(--teal-soft);
+      border-radius: 14px;
+    }
+
+    .recommend-card h3 { margin-bottom: 4px; }
+    .recommend-card p { margin-bottom: 14px; }
+
+    .progress-card { padding: 22px; }
+    .progress-row { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+    .progress-number { color: var(--teal-dark); font-size: 1.9rem; font-weight: 800; line-height: 1; }
+
+    .progress-track {
+      height: 10px;
+      margin: 15px 0 9px;
+      overflow: hidden;
+      background: #e6ecee;
+      border-radius: 999px;
+    }
+
+    .progress-fill {
+      width: 0;
+      height: 100%;
+      background: linear-gradient(90deg, var(--teal), #41a69d);
+      border-radius: inherit;
+      transition: width 300ms ease;
+    }
+
+    .menu-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+
+    .menu-button {
+      min-height: 112px;
+      padding: 18px;
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      box-shadow: 0 4px 14px rgba(23, 61, 79, 0.05);
+      cursor: pointer;
+      transition: transform 150ms ease, box-shadow 150ms ease, border-color 150ms ease;
+    }
+
+    .menu-button:hover { border-color: #a8c7ca; box-shadow: var(--shadow); transform: translateY(-2px); }
+    .menu-button strong { display: block; margin: 9px 0 2px; }
+    .menu-button span { color: var(--muted); font-size: 0.8rem; }
+    .menu-icon { color: var(--teal); font-size: 1.3rem; line-height: 1; }
+
+    .button {
+      display: inline-flex;
+      min-height: 46px;
+      padding: 11px 18px;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #fff;
+      font-weight: 700;
+      text-align: center;
+      text-decoration: none;
+      background: var(--teal);
+      border: 1px solid var(--teal);
+      border-radius: 12px;
+      cursor: pointer;
+      transition: background 150ms ease, transform 150ms ease;
+    }
+
+    .button:hover { background: var(--teal-dark); transform: translateY(-1px); }
+    .button:focus-visible, .menu-button:focus-visible, .choice-button:focus-visible, .category-card:focus-visible, .icon-button:focus-visible {
+      outline: 3px solid rgba(25, 123, 119, 0.3);
+      outline-offset: 2px;
+    }
+
+    .button.secondary { color: var(--navy); background: var(--blue-soft); border-color: #cddfe8; }
+    .button.secondary:hover { background: #dcebf2; }
+    .button.review { color: #764e08; background: var(--amber-soft); border-color: #efd695; }
+    .button.review:hover { background: #f9e8bd; }
+    .button.bookmark { color: #574a2c; background: #fff; border-color: #d7cba9; }
+    .button.bookmark.active { color: #684b00; background: var(--amber-soft); border-color: var(--amber); }
+    .button.full { width: 100%; }
+    .button.ap-study { color: #fff; background: var(--navy); border-color: var(--navy); }
+    .button.ap-study:hover { background: var(--navy-dark); }
+
+    .home-ap-link { margin-top: 12px; }
+
+    .category-list, .lesson-list { display: grid; gap: 14px; }
+
+    .category-card {
+      display: grid;
+      width: 100%;
+      padding: 18px;
+      grid-template-columns: 48px 1fr auto;
+      gap: 14px;
+      align-items: center;
+      text-align: left;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 17px;
+      box-shadow: 0 4px 14px rgba(23, 61, 79, 0.05);
+      cursor: pointer;
+    }
+
+    .category-card:hover { border-color: #a8c7ca; }
+    .category-card h3 { margin-bottom: 2px; }
+    .category-card p { margin-bottom: 0; color: var(--muted); font-size: 0.84rem; }
+    .chevron { color: var(--muted); font-size: 1.45rem; }
+
+    .page-intro { margin-bottom: 20px; }
+    .page-intro h1 { margin-bottom: 6px; }
+    .page-intro p { margin-bottom: 0; color: var(--muted); }
+
+    .lesson-card { padding: 18px; }
+    .lesson-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .lesson-card h3 { margin-bottom: 7px; }
+    .stars { color: var(--amber); letter-spacing: 0.06em; white-space: nowrap; }
+
+    .status-row { display: flex; flex-wrap: wrap; gap: 7px; margin: 13px 0 16px; }
+    .badge { display: inline-flex; padding: 3px 9px; align-items: center; gap: 4px; font-size: 0.75rem; font-weight: 700; border-radius: 999px; }
+    .badge.unread { color: #5e6d74; background: #edf1f2; }
+    .badge.completed { color: var(--green); background: var(--green-soft); }
+    .badge.review { color: #80570c; background: var(--amber-soft); }
+    .badge.bookmarked { color: #705500; background: #fff4c7; }
+    .badge.category { color: var(--teal-dark); background: var(--teal-soft); }
+
+    .empty-state { padding: 34px 22px; text-align: center; }
+    .empty-state .empty-icon { margin-bottom: 12px; color: #8ca0a8; font-size: 2.2rem; }
+    .empty-state h2 { margin-bottom: 8px; }
+    .empty-state p { margin-bottom: 20px; color: var(--muted); }
+
+    .textbook-header { margin-bottom: 18px; }
+    .textbook-header h1 { margin: 10px 0 8px; }
+    .meta-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+    .content-card { margin-top: 14px; }
+    .content-card h2 { display: flex; margin-bottom: 14px; align-items: center; gap: 9px; font-size: 1.12rem; }
+    .heading-mark { display: inline-block; width: 5px; height: 24px; background: var(--teal); border-radius: 4px; }
+    .summary-text { margin-bottom: 0; color: var(--navy); font-size: 1.08rem; font-weight: 700; }
+    .point-list { padding-left: 1.35rem; margin: 0; }
+    .point-list li + li { margin-top: 8px; }
+
+    .example-box, .tip-box {
+      padding: 16px;
+      background: var(--blue-soft);
+      border-left: 4px solid #5d91ad;
+      border-radius: 5px 12px 12px 5px;
+    }
+    .example-box p, .tip-box p { margin-bottom: 0; }
+    .tip-box { background: var(--amber-soft); border-left-color: var(--amber); }
+
+    .quiz-question { margin-bottom: 14px; color: var(--navy); font-weight: 700; }
+    .choice-list { display: grid; gap: 9px; }
+    .choice-button {
+      width: 100%;
+      min-height: 48px;
+      padding: 11px 14px;
+      text-align: left;
+      background: #fff;
+      border: 1px solid #ccd9de;
+      border-radius: 11px;
+      cursor: pointer;
+    }
+    .choice-button:hover:not(:disabled) { background: var(--teal-soft); border-color: var(--teal); }
+    .choice-button.correct { color: var(--green); font-weight: 700; background: var(--green-soft); border-color: #6cb28f; }
+    .choice-button.incorrect { color: var(--red); font-weight: 700; background: var(--red-soft); border-color: #d78f8f; }
+    .choice-button:disabled { cursor: default; }
+
+    .quiz-result { display: none; margin-top: 15px; padding: 15px; border-radius: 12px; }
+    .quiz-result.show { display: block; animation: fade-in 180ms ease-out; }
+    .quiz-result.correct { color: #175d41; background: var(--green-soft); }
+    .quiz-result.incorrect { color: #823737; background: var(--red-soft); }
+    .quiz-result strong { display: block; margin-bottom: 4px; }
+    .quiz-result p { margin-bottom: 0; color: var(--ink); font-size: 0.92rem; }
+
+    .action-panel { display: grid; gap: 10px; margin-top: 22px; }
+    .sub-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .completion-note { min-height: 25px; margin: 7px 0 0; color: var(--green); font-size: 0.86rem; font-weight: 700; text-align: center; }
+    .divider { height: 1px; margin: 24px 0; background: var(--line); }
+
+    .toast {
+      position: fixed;
+      z-index: 30;
+      right: 16px;
+      bottom: 22px;
+      left: 16px;
+      max-width: 440px;
+      padding: 13px 18px;
+      margin: auto;
+      color: #fff;
+      font-size: 0.9rem;
+      font-weight: 700;
+      text-align: center;
+      pointer-events: none;
+      background: rgba(16, 47, 61, 0.95);
+      border-radius: 12px;
+      box-shadow: 0 8px 30px rgba(16, 47, 61, 0.25);
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 180ms ease, transform 180ms ease;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+
+    @media (min-width: 640px) {
+      main { padding: 28px 28px 64px; }
+      .app-header { padding-right: 28px; padding-left: 28px; }
+      .category-list { grid-template-columns: 1fr 1fr; }
+      .lesson-list.two-column { grid-template-columns: 1fr 1fr; }
+      .action-panel { grid-template-columns: 1.2fr 1fr; }
+      .action-panel .button.ap-study, .action-panel .completion-note { grid-column: 1 / -1; }
+    }
+
+    @media (max-width: 380px) {
+      .menu-grid, .sub-actions { grid-template-columns: 1fr; }
+      .hero { padding: 24px 20px; }
+      .lesson-top { display: block; }
+      .stars { display: block; margin-top: 4px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="app-header">
+      <button id="backButton" class="icon-button hidden" type="button" aria-label="前の画面に戻る">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
+      </button>
+      <p id="headerTitle" class="header-title">応用情報ポケット教科書</p>
+      <button id="homeButton" class="icon-button hidden" type="button" aria-label="ホームへ戻る">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11.5 12 4l9 7.5"/><path d="M5.5 10v10h13V10M9 20v-6h6v6"/></svg>
+      </button>
+    </header>
+    <main id="app" aria-live="polite"></main>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    "use strict";
+
+    // AP Studyと共通利用するカテゴリ・タグ対応表です。
+    const topicMap = [
+      { category: "database", categoryName: "データベース", lessonId: "db_normalization", tag: "normalization", title: "データベースの正規化" },
+      { category: "database", categoryName: "データベース", lessonId: "db_sql", tag: "sql", title: "SQL" },
+      { category: "network", categoryName: "ネットワーク", lessonId: "nw_osi", tag: "osi", title: "OSI基本参照モデル" },
+      { category: "network", categoryName: "ネットワーク", lessonId: "nw_tcpip", tag: "tcpip", title: "TCP/IP" },
+      { category: "security", categoryName: "セキュリティ", lessonId: "sec_public_key", tag: "public_key", title: "公開鍵暗号方式" },
+      { category: "security", categoryName: "セキュリティ", lessonId: "sec_hash", tag: "hash", title: "ハッシュ関数" },
+      { category: "security", categoryName: "セキュリティ", lessonId: "sec_authentication", tag: "authentication", title: "認証" },
+      { category: "algorithm", categoryName: "アルゴリズム", lessonId: "alg_flowchart", tag: "flowchart", title: "フローチャート" },
+      { category: "project_management", categoryName: "プロジェクトマネジメント", lessonId: "pm_pert", tag: "pert", title: "PERT" },
+      { category: "strategy", categoryName: "ストラテジ", lessonId: "st_bep", tag: "bep", title: "損益分岐点" }
+    ];
+
+    const categories = [
+      { id: "database", name: "データベース", short: "DB", description: "正規化・SQLなど、データ活用の基礎" },
+      { id: "network", name: "ネットワーク", short: "NW", description: "通信モデルと主要プロトコル" },
+      { id: "security", name: "セキュリティ", short: "SEC", description: "暗号・認証・安全性の考え方" },
+      { id: "algorithm", name: "アルゴリズム", short: "ALG", description: "処理手順を読み解く基礎" },
+      { id: "project_management", name: "プロジェクトマネジメント", short: "PM", description: "計画・進捗・日程管理" },
+      { id: "strategy", name: "ストラテジ", short: "ST", description: "経営分析と事業活動の基礎" }
+    ];
+
+    const lessons = [
+      {
+        id: "db_normalization", category: "database", categoryName: "データベース", tag: "normalization", title: "データベースの正規化", importance: 3,
+        summary: "正規化とは、データの重複や更新ミスを防ぐために表を整理すること。",
+        points: ["第1正規形では、セル内の繰返し項目や複数値をなくす", "第2正規形では、複合主キーの一部だけに依存する部分関数従属をなくす", "第3正規形では、主キー以外の項目を介した推移的関数従属をなくす"],
+        example: "「社員番号、社員名、部署番号、部署名」を1表にすると、部署名が何度も現れます。社員表と部署表に分ければ、部署名の変更は部署表の1か所だけで済みます。",
+        memoryTip: "第1は「繰返し」、第2は「部分」、第3は「推移」をなくす、と順番で覚えます。正規化しすぎると結合が増える点にも注意します。",
+        miniQuiz: { question: "第3正規形で排除するものはどれですか？", choices: ["繰返し項目", "部分関数従属", "推移的関数従属", "主キー"], answer: 2, explanation: "第3正規形では、主キー以外の項目に依存する推移的関数従属を排除します。" }
+      },
+      {
+        id: "db_sql", category: "database", categoryName: "データベース", tag: "sql", title: "SQL", importance: 3,
+        summary: "SQLは、関係データベースの定義・検索・更新・制御を行うための言語。",
+        points: ["SELECTは検索、INSERTは追加、UPDATEは更新、DELETEは削除に使う", "GROUP BYで行をグループ化し、HAVINGで集計後のグループを絞り込む", "内部結合は両方に一致する行、外部結合は一致しない側の行も結果に含める"],
+        example: "部署ごとの平均給与を求めるなら、SELECT 部署番号, AVG(給与) FROM 社員 GROUP BY 部署番号 のように集約します。",
+        memoryTip: "WHEREは「集計前の行」、HAVINGは「集計後のグループ」に対する条件です。試験ではこの違いが狙われます。",
+        miniQuiz: { question: "集計関数でまとめた後のグループを条件で絞り込む句はどれですか？", choices: ["WHERE", "ORDER BY", "HAVING", "DISTINCT"], answer: 2, explanation: "HAVING句はGROUP BYなどによる集計後のグループに条件を指定します。WHERE句は集計前の行を絞り込みます。" }
+      },
+      {
+        id: "nw_osi", category: "network", categoryName: "ネットワーク", tag: "osi", title: "OSI基本参照モデル", importance: 3,
+        summary: "OSI基本参照モデルは、通信機能を役割ごとの7階層に整理したモデル。",
+        points: ["下から物理、データリンク、ネットワーク、トランスポート、セッション、プレゼンテーション、アプリケーションの7層", "ルータは主に第3層、スイッチングハブは主に第2層で動作する", "各層は下位層の機能を利用し、上位層へサービスを提供する"],
+        example: "Web閲覧では、HTTPをアプリケーション層、TCPをトランスポート層、IPをネットワーク層のプロトコルとして整理できます。",
+        memoryTip: "機器と階層の対応を優先して覚えます。「ハブ=1、L2スイッチ=2、ルータ=3」が基本です。",
+        miniQuiz: { question: "IPアドレスを使って経路選択を行うのは主にどの層ですか？", choices: ["物理層", "データリンク層", "ネットワーク層", "セッション層"], answer: 2, explanation: "IPによるアドレス指定とルーティングは、第3層のネットワーク層が担当します。" }
+      },
+      {
+        id: "nw_tcpip", category: "network", categoryName: "ネットワーク", tag: "tcpip", title: "TCP/IP", importance: 3,
+        summary: "TCP/IPは、インターネット通信で使われるプロトコル群の総称。",
+        points: ["TCPはコネクション型で、順序制御・再送制御・フロー制御を行い信頼性を確保する", "UDPはコネクションレス型で制御が少なく、速度やリアルタイム性を重視する通信に向く", "IPはベストエフォート型でパケットを宛先まで運ぶが、到達を保証しない"],
+        example: "Webやメールのようにデータの欠落を避けたい通信ではTCP、音声通話やライブ配信のように遅延を抑えたい通信ではUDPがよく使われます。",
+        memoryTip: "TCPは「確認して確実」、UDPは「確認を減らして素早く」。ただし、用途は上位プロトコルの設計にも左右されます。",
+        miniQuiz: { question: "順序制御や再送制御を行うプロトコルはどれですか？", choices: ["IP", "TCP", "UDP", "ARP"], answer: 1, explanation: "TCPは受信確認、再送、順序制御などを行い、信頼性の高いデータ転送を実現します。" }
+      },
+      {
+        id: "sec_public_key", category: "security", categoryName: "セキュリティ", tag: "public_key", title: "公開鍵暗号方式", importance: 3,
+        summary: "公開鍵暗号方式は、公開鍵と秘密鍵という異なる2つの鍵を組み合わせて使う方式。",
+        points: ["機密性を守る暗号化では、受信者の公開鍵で暗号化し、受信者の秘密鍵で復号する", "ディジタル署名では、送信者の秘密鍵で署名し、送信者の公開鍵で検証する", "共通鍵暗号より処理が重いため、実際の通信では共通鍵の配送などに使うハイブリッド方式が多い"],
+        example: "Aさんだけに秘密の文書を送りたい場合、Aさんの公開鍵で暗号化します。復号できるのは対応する秘密鍵を持つAさんだけです。",
+        memoryTip: "暗号化は「受信者の鍵」、署名は「送信者の鍵」に注目します。秘密鍵は本人だけが厳重に管理します。",
+        miniQuiz: { question: "Bさんだけが読めるように文書を暗号化するとき、どの鍵を使いますか？", choices: ["送信者の公開鍵", "送信者の秘密鍵", "Bさんの公開鍵", "Bさんの秘密鍵"], answer: 2, explanation: "受信者であるBさんの公開鍵で暗号化すると、対応するBさんの秘密鍵でのみ復号できます。" }
+      },
+      {
+        id: "sec_hash", category: "security", categoryName: "セキュリティ", tag: "hash", title: "ハッシュ関数", importance: 3,
+        summary: "ハッシュ関数は、任意長のデータから固定長のハッシュ値を生成する一方向の関数。",
+        points: ["元データからハッシュ値は計算しやすいが、ハッシュ値から元データを復元するのは困難", "異なる入力から同じハッシュ値が生じにくい性質を衝突困難性という", "改ざん検知やディジタル署名、パスワードの安全な保存に利用される"],
+        example: "配布ファイルのハッシュ値を別経路で公開しておけば、ダウンロード後に計算した値と比較して改ざんや破損を確認できます。",
+        memoryTip: "ハッシュは暗号化と違い、復号して元に戻す用途ではありません。パスワード保存ではソルトやストレッチングも重要です。",
+        miniQuiz: { question: "ハッシュ関数の利用目的として最も適切なものはどれですか？", choices: ["データの圧縮", "改ざんの検知", "通信経路の確保", "データベースの正規化"], answer: 1, explanation: "元データから計算したハッシュ値を比較することで、データが変更されていないかを確認できます。" }
+      },
+      {
+        id: "sec_authentication", category: "security", categoryName: "セキュリティ", tag: "authentication", title: "認証", importance: 3,
+        summary: "認証は、利用者や機器が主張どおりの本人・本物であることを確認する仕組み。",
+        points: ["知識情報（パスワード）、所持情報（ICカード）、生体情報（指紋など）が代表的な認証要素", "異なる種類の要素を2つ以上組み合わせる方式を多要素認証という", "認証は本人確認、認可は認証後にどの操作を許可するかの制御"],
+        example: "パスワード入力に加えてスマートフォンの認証アプリで確認コードを入力する仕組みは、知識情報と所持情報を使う多要素認証です。",
+        memoryTip: "「認証=あなたは誰か」「認可=何をしてよいか」と区別します。同じ要素を2回使うだけでは多要素とは限りません。",
+        miniQuiz: { question: "パスワードと指紋を組み合わせた認証はどれですか？", choices: ["シングルサインオン", "多要素認証", "チャレンジレスポンス", "アクセス制御リスト"], answer: 1, explanation: "知識情報のパスワードと生体情報の指紋という、異なる認証要素を組み合わせているため多要素認証です。" }
+      },
+      {
+        id: "alg_flowchart", category: "algorithm", categoryName: "アルゴリズム", tag: "flowchart", title: "フローチャート", importance: 2,
+        summary: "フローチャートは、処理・判断・入出力などを記号と矢印で表した処理手順図。",
+        points: ["長方形は処理、ひし形は条件による判断、平行四辺形は入出力を表す", "順次・選択・反復の3つの基本制御構造を追う", "変数の値を表に書き、条件分岐と繰返しごとの変化をトレースする"],
+        example: "1から5までの合計では、合計用変数を0で初期化し、カウンタを加算しながら繰り返すと結果は15になります。",
+        memoryTip: "頭の中だけで追わず、「処理前の値→処理後の値」をトレース表にします。ループの終了条件と更新位置に注意します。",
+        miniQuiz: { question: "フローチャートで条件分岐を表す記号はどれですか？", choices: ["長方形", "ひし形", "平行四辺形", "円"], answer: 1, explanation: "ひし形は条件を評価し、真・偽など複数の流れに分岐する判断を表します。" }
+      },
+      {
+        id: "pm_pert", category: "project_management", categoryName: "プロジェクトマネジメント", tag: "pert", title: "PERT", importance: 3,
+        summary: "PERTは、作業の順序と所要時間からプロジェクトの日程を分析する手法。",
+        points: ["最早結合点時刻は前から順に計算し、複数経路が合流するときは最大値を選ぶ", "最遅結合点時刻は後ろから計算し、複数経路へ分岐するときは最小値を選ぶ", "余裕時間が0の作業をつないだ経路がクリティカルパスで、遅延が全体工期に直結する"],
+        example: "開始から終了までの経路がA→Cで8日、B→Dで11日なら、工期を決めるクリティカルパスは通常11日のB→D側です。",
+        memoryTip: "前進計算は「大きい方」、後退計算は「小さい方」。クリティカルパスは最も時間がかかり、余裕がない経路です。",
+        miniQuiz: { question: "クリティカルパス上の作業が1日遅れ、対策をしない場合はどうなりますか？", choices: ["全体工期も通常1日遅れる", "全体工期は短くなる", "必ず影響しない", "作業の余裕時間が増える"], answer: 0, explanation: "クリティカルパス上の作業は余裕時間が0なので、その遅れは通常プロジェクト全体の完了日に直結します。" }
+      },
+      {
+        id: "st_bep", category: "strategy", categoryName: "ストラテジ", tag: "bep", title: "損益分岐点", importance: 3,
+        summary: "損益分岐点は、売上高と総費用が等しくなり、利益が0になる売上水準。",
+        points: ["費用は売上に関係なく発生する固定費と、売上に比例する変動費に分ける", "変動費率 = 変動費 ÷ 売上高、限界利益率 = 1 − 変動費率", "損益分岐点売上高 = 固定費 ÷ 限界利益率で求める"],
+        example: "固定費300万円、変動費率60%なら、限界利益率は40%。損益分岐点売上高は300万円÷0.4=750万円です。",
+        memoryTip: "売上から変動費を引いた限界利益で固定費を回収すると考えます。単位が万円か円かも必ず確認します。",
+        miniQuiz: { question: "固定費200万円、変動費率60%のとき、損益分岐点売上高はいくらですか？", choices: ["320万円", "400万円", "500万円", "800万円"], answer: 2, explanation: "限界利益率は1−0.6=0.4なので、200万円÷0.4=500万円です。" }
+      }
+    ];
+
+    const STORAGE_KEY = "apStudyProgress";
+    const app = document.getElementById("app");
+    const backButton = document.getElementById("backButton");
+    const homeButton = document.getElementById("homeButton");
+    const headerTitle = document.getElementById("headerTitle");
+    const toast = document.getElementById("toast");
+    let currentView = { name: "home" };
+    let viewHistory = [];
+    let toastTimer;
+
+    // 既存データが壊れていても起動できるよう、読み込み時に安全な初期値へ整形します。
+    function loadProgress() {
+      const initial = { completedLessons: [], reviewLessons: [], bookmarks: [], weakTags: [], lastLesson: null };
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+        if (!saved || typeof saved !== "object") return initial;
+        return {
+          ...saved,
+          completedLessons: Array.isArray(saved.completedLessons) ? saved.completedLessons : [],
+          reviewLessons: Array.isArray(saved.reviewLessons) ? saved.reviewLessons : [],
+          bookmarks: Array.isArray(saved.bookmarks) ? saved.bookmarks : [],
+          weakTags: Array.isArray(saved.weakTags) ? saved.weakTags : [],
+          lastLesson: typeof saved.lastLesson === "string" ? saved.lastLesson : null
+        };
+      } catch (error) {
+        console.warn("学習状況を読み込めなかったため、初期状態で開始します。", error);
+        return initial;
+      }
+    }
+
+    let progress = loadProgress();
+
+    // AP Studyと同じキーを共有できるよう、未知の項目も残したまま保存します。
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(progress));
+      } catch (error) {
+        console.warn("学習状況を保存できませんでした。", error);
+        showToast("学習状況を保存できませんでした");
+      }
+    }
+
+    function uniqueAdd(list, value) {
+      return list.includes(value) ? list : [...list, value];
+    }
+
+    function removeValue(list, value) {
+      return list.filter(item => item !== value);
+    }
+
+    function getLesson(id) {
+      return lessons.find(lesson => lesson.id === id);
+    }
+
+    function escapeHtml(value) {
+      const div = document.createElement("div");
+      div.textContent = String(value);
+      return div.innerHTML;
+    }
+
+    function showToast(message) {
+      toast.textContent = message;
+      toast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function setHeader(title, showBack = true) {
+      headerTitle.textContent = title;
+      backButton.classList.toggle("hidden", !showBack);
+      homeButton.classList.toggle("hidden", !showBack);
+    }
+
+    // 画面遷移を1か所にまとめ、戻るボタン用の履歴も管理します。
+    function navigate(view, options = {}) {
+      if (options.addHistory !== false && currentView.name !== view.name) {
+        viewHistory.push(currentView);
+      }
+      currentView = view;
+      renderCurrentView();
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+
+    function goBack() {
+      const previous = viewHistory.pop();
+      if (previous) {
+        currentView = previous;
+        renderCurrentView();
+        window.scrollTo({ top: 0, behavior: "auto" });
+      } else {
+        goHome();
+      }
+    }
+
+    function goHome() {
+      viewHistory = [];
+      currentView = { name: "home" };
+      renderCurrentView();
+      window.scrollTo({ top: 0, behavior: "auto" });
+    }
+
+    function renderCurrentView() {
+      switch (currentView.name) {
+        case "categories": renderCategories(); break;
+        case "lessonList": renderLessonList(currentView.category); break;
+        case "lesson": renderLesson(currentView.lessonId); break;
+        case "review": renderSavedList("review"); break;
+        case "bookmarks": renderSavedList("bookmarks"); break;
+        default: renderHome();
+      }
+    }
+
+    function lessonStatusBadges(lesson) {
+      const badges = [];
+      if (progress.completedLessons.includes(lesson.id)) badges.push('<span class="badge completed">✓ 学習済み</span>');
+      else badges.push('<span class="badge unread">未学習</span>');
+      if (progress.reviewLessons.includes(lesson.id)) badges.push('<span class="badge review">↻ 復習</span>');
+      if (progress.bookmarks.includes(lesson.id)) badges.push('<span class="badge bookmarked">★ ブックマーク</span>');
+      return badges.join("");
+    }
+
+    function stars(importance) {
+      return `<span class="stars" aria-label="重要度 ${importance} / 3">${"★".repeat(importance)}${"☆".repeat(3 - importance)}</span>`;
+    }
+
+    function renderHome() {
+      setHeader("応用情報ポケット教科書", false);
+      const completed = progress.completedLessons.filter(id => getLesson(id)).length;
+      const percent = Math.round((completed / lessons.length) * 100);
+      const lastLesson = getLesson(progress.lastLesson);
+      const recommended = lessons.find(lesson => !progress.completedLessons.includes(lesson.id)) || lessons[0];
+
+      app.innerHTML = `
+        <section class="screen">
+          <div class="hero">
+            <p class="eyebrow">AP EXAM TEXTBOOK</p>
+            <h1>応用情報<br>ポケット教科書</h1>
+            <p>要点を短く読み、試験で狙われるポイントを確認。学んだ後はAP Studyの関連問題へ進めます。</p>
+          </div>
+
+          <div class="section">
+            <div class="section-heading"><h2>今日のおすすめ学習</h2></div>
+            <div class="card recommend-card">
+              <div class="recommend-icon">${escapeHtml(categories.find(c => c.id === recommended.category)?.short || "AP")}</div>
+              <div>
+                <span class="badge category">${escapeHtml(recommended.categoryName)}</span>
+                <h3>${escapeHtml(recommended.title)}</h3>
+                <p class="small muted">${escapeHtml(recommended.summary)}</p>
+                <button class="button" type="button" data-action="open-lesson" data-id="${recommended.id}">このテーマを学習</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-heading"><h2>学習進捗</h2></div>
+            <div class="card progress-card">
+              <div class="progress-row"><strong>${completed} / ${lessons.length} テーマ</strong><span class="progress-number">${percent}%</span></div>
+              <div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${percent}"><div class="progress-fill" style="width:${percent}%"></div></div>
+              <p class="small muted">${completed === lessons.length ? "v1の全テーマを学習しました。復習で定着させましょう。" : `あと${lessons.length - completed}テーマでv1を完了します。`}</p>
+            </div>
+          </div>
+
+          <div class="section">
+            <div class="section-heading"><h2>学習メニュー</h2></div>
+            <div class="menu-grid">
+              <button class="menu-button" type="button" data-action="continue"><span class="menu-icon">▶</span><strong>続きから学習</strong><span>${lastLesson ? escapeHtml(lastLesson.title) : "最初のテーマから開始"}</span></button>
+              <button class="menu-button" type="button" data-action="categories"><span class="menu-icon">▦</span><strong>分野から選ぶ</strong><span>6分野・全10テーマ</span></button>
+              <button class="menu-button" type="button" data-action="review"><span class="menu-icon">↻</span><strong>苦手復習</strong><span>${progress.reviewLessons.filter(id => getLesson(id)).length}テーマを登録中</span></button>
+              <button class="menu-button" type="button" data-action="bookmarks"><span class="menu-icon">☆</span><strong>ブックマーク</strong><span>${progress.bookmarks.filter(id => getLesson(id)).length}テーマを保存中</span></button>
+            </div>
+            <a class="button ap-study full home-ap-link" href="ap-study.html">AP Studyへ移動</a>
+          </div>
+        </section>`;
+    }
+
+    function renderCategories() {
+      setHeader("分野から選ぶ");
+      app.innerHTML = `
+        <section class="screen">
+          <div class="page-intro"><p class="eyebrow">CATEGORIES</p><h1>分野一覧</h1><p>学習したい分野を選んでください。</p></div>
+          <div class="category-list">
+            ${categories.map(category => {
+              const categoryLessons = lessons.filter(lesson => lesson.category === category.id);
+              const done = categoryLessons.filter(lesson => progress.completedLessons.includes(lesson.id)).length;
+              return `<button class="category-card" type="button" data-action="open-category" data-category="${category.id}">
+                <span class="category-icon">${escapeHtml(category.short)}</span>
+                <span><h3>${escapeHtml(category.name)}</h3><p>${escapeHtml(category.description)}<br>${done} / ${categoryLessons.length} 学習済み</p></span>
+                <span class="chevron">›</span>
+              </button>`;
+            }).join("")}
+          </div>
+        </section>`;
+    }
+
+    function lessonCard(lesson) {
+      return `<article class="card lesson-card">
+        <div class="lesson-top"><div><span class="badge category">${escapeHtml(lesson.categoryName)}</span><h3>${escapeHtml(lesson.title)}</h3></div>${stars(lesson.importance)}</div>
+        <p class="small muted">${escapeHtml(lesson.summary)}</p>
+        <div class="status-row">${lessonStatusBadges(lesson)}</div>
+        <button class="button full" type="button" data-action="open-lesson" data-id="${lesson.id}">${progress.completedLessons.includes(lesson.id) ? "もう一度学習する" : "学習する"}</button>
+      </article>`;
+    }
+
+    function renderLessonList(categoryId) {
+      const category = categories.find(item => item.id === categoryId);
+      const categoryLessons = lessons.filter(lesson => lesson.category === categoryId);
+      setHeader(category ? category.name : "テーマ一覧");
+      app.innerHTML = `
+        <section class="screen">
+          <div class="page-intro"><p class="eyebrow">LESSONS</p><h1>${escapeHtml(category?.name || "テーマ一覧")}</h1><p>${categoryLessons.length}件のテーマがあります。短い要点から学びましょう。</p></div>
+          ${categoryLessons.length ? `<div class="lesson-list">${categoryLessons.map(lessonCard).join("")}</div>` : emptyState("テーマがありません", "この分野のテーマは今後追加予定です。")}
+        </section>`;
+    }
+
+    function emptyState(title, message) {
+      return `<div class="card empty-state"><div class="empty-icon">□</div><h2>${escapeHtml(title)}</h2><p>${escapeHtml(message)}</p><button class="button" type="button" data-action="categories">分野一覧を見る</button></div>`;
+    }
+
+    function renderSavedList(type) {
+      const isReview = type === "review";
+      const ids = isReview ? progress.reviewLessons : progress.bookmarks;
+      const savedLessons = ids.map(getLesson).filter(Boolean);
+      const title = isReview ? "苦手復習" : "ブックマーク";
+      setHeader(title);
+      app.innerHTML = `
+        <section class="screen">
+          <div class="page-intro"><p class="eyebrow">${isReview ? "REVIEW" : "BOOKMARKS"}</p><h1>${title}</h1><p>${isReview ? "あとで復習するテーマをまとめています。" : "もう一度確認したいテーマをまとめています。"}</p></div>
+          ${savedLessons.length ? `<div class="lesson-list">${savedLessons.map(lessonCard).join("")}</div>` : emptyState(isReview ? "復習テーマはありません" : "ブックマークはありません", isReview ? "教科書ページの「あとで復習」や、ミニ確認問題の不正解から追加できます。" : "教科書ページで気になるテーマを保存できます。")}
+        </section>`;
+    }
+
+    function renderLesson(lessonId) {
+      const lesson = getLesson(lessonId);
+      if (!lesson) {
+        setHeader("テーマ");
+        app.innerHTML = `<section class="screen">${emptyState("テーマが見つかりません", "分野一覧から別のテーマを選んでください。")}</section>`;
+        return;
+      }
+
+      // 教科書を開いた位置を保存し、ホームの「続きから学習」に反映します。
+      progress.lastLesson = lesson.id;
+      saveProgress();
+      setHeader(lesson.title);
+      const isCompleted = progress.completedLessons.includes(lesson.id);
+      const isReview = progress.reviewLessons.includes(lesson.id);
+      const isBookmarked = progress.bookmarks.includes(lesson.id);
+
+      app.innerHTML = `
+        <article class="screen">
+          <header class="textbook-header">
+            <div class="meta-row"><span class="badge category">${escapeHtml(lesson.categoryName)}</span><span class="badge unread">重要度 ${stars(lesson.importance)}</span></div>
+            <h1>${escapeHtml(lesson.title)}</h1>
+            <div class="status-row">${lessonStatusBadges(lesson)}</div>
+          </header>
+
+          <section class="card content-card"><h2><span class="heading-mark"></span>一言でいうと</h2><p class="summary-text">${escapeHtml(lesson.summary)}</p></section>
+          <section class="card content-card"><h2><span class="heading-mark"></span>試験で狙われるポイント</h2><ul class="point-list">${lesson.points.map(point => `<li>${escapeHtml(point)}</li>`).join("")}</ul></section>
+          <section class="card content-card"><h2><span class="heading-mark"></span>具体例</h2><div class="example-box"><p>${escapeHtml(lesson.example)}</p></div></section>
+          <section class="card content-card"><h2><span class="heading-mark"></span>覚え方・注意点</h2><div class="tip-box"><p>${escapeHtml(lesson.memoryTip)}</p></div></section>
+
+          <section class="card content-card" id="quizSection">
+            <h2><span class="heading-mark"></span>ミニ確認問題</h2>
+            <p class="quiz-question">${escapeHtml(lesson.miniQuiz.question)}</p>
+            <div class="choice-list">
+              ${lesson.miniQuiz.choices.map((choice, index) => `<button class="choice-button" type="button" data-action="answer" data-index="${index}" data-lesson="${lesson.id}"><strong>${index + 1}.</strong> ${escapeHtml(choice)}</button>`).join("")}
+            </div>
+            <div id="quizResult" class="quiz-result" tabindex="-1"></div>
+          </section>
+
+          <div class="action-panel">
+            <button class="button full" type="button" data-action="complete" data-id="${lesson.id}">${isCompleted ? "✓ 理解済み" : "理解した"}</button>
+            <div class="sub-actions">
+              <button class="button review" type="button" data-action="toggle-review" data-id="${lesson.id}">${isReview ? "復習リストから外す" : "あとで復習"}</button>
+              <button class="button bookmark ${isBookmarked ? "active" : ""}" type="button" data-action="toggle-bookmark" data-id="${lesson.id}">${isBookmarked ? "★ 保存済み" : "☆ ブックマーク"}</button>
+            </div>
+            <p id="completionNote" class="completion-note">${isCompleted ? "このテーマは学習済みです" : ""}</p>
+            <button class="button ap-study full" type="button" data-action="ap-study" data-category="${lesson.category}" data-tag="${lesson.tag}">AP Studyで関連問題を解く →</button>
+          </div>
+        </article>`;
+    }
+
+    // 選択肢を判定し、不正解なら復習リストと苦手タグへ自動追加します。
+    function answerQuiz(lessonId, selectedIndex) {
+      const lesson = getLesson(lessonId);
+      if (!lesson) return;
+      const buttons = [...document.querySelectorAll('[data-action="answer"]')];
+      if (buttons.some(button => button.disabled)) return;
+      const isCorrect = selectedIndex === lesson.miniQuiz.answer;
+      buttons.forEach((button, index) => {
+        button.disabled = true;
+        if (index === lesson.miniQuiz.answer) button.classList.add("correct");
+        if (index === selectedIndex && !isCorrect) button.classList.add("incorrect");
+      });
+      if (!isCorrect) {
+        progress.reviewLessons = uniqueAdd(progress.reviewLessons, lesson.id);
+        progress.weakTags = uniqueAdd(progress.weakTags, lesson.tag);
+        saveProgress();
+      } else {
+        progress.weakTags = removeValue(progress.weakTags, lesson.tag);
+        saveProgress();
+      }
+      const result = document.getElementById("quizResult");
+      result.className = `quiz-result show ${isCorrect ? "correct" : "incorrect"}`;
+      result.innerHTML = `<strong>${isCorrect ? "正解です" : "不正解です（復習リストに追加しました）"}</strong><p>${escapeHtml(lesson.miniQuiz.explanation)}</p>`;
+      result.focus();
+    }
+
+    function completeLesson(id) {
+      progress.completedLessons = uniqueAdd(progress.completedLessons, id);
+      progress.reviewLessons = removeValue(progress.reviewLessons, id);
+      const lesson = getLesson(id);
+      if (lesson) progress.weakTags = removeValue(progress.weakTags, lesson.tag);
+      saveProgress();
+      renderLesson(id);
+      showToast("学習済みとして保存しました");
+    }
+
+    function toggleReview(id) {
+      const exists = progress.reviewLessons.includes(id);
+      progress.reviewLessons = exists ? removeValue(progress.reviewLessons, id) : uniqueAdd(progress.reviewLessons, id);
+      saveProgress();
+      renderLesson(id);
+      showToast(exists ? "復習リストから外しました" : "復習リストに追加しました");
+    }
+
+    function toggleBookmark(id) {
+      const exists = progress.bookmarks.includes(id);
+      progress.bookmarks = exists ? removeValue(progress.bookmarks, id) : uniqueAdd(progress.bookmarks, id);
+      saveProgress();
+      renderLesson(id);
+      showToast(exists ? "ブックマークを解除しました" : "ブックマークに追加しました");
+    }
+
+    // categoryとtagをURLパラメータとしてAP Studyへ渡します。
+    function openAPStudy(category, tag) {
+      location.href = `ap-study.html?category=${encodeURIComponent(category)}&tag=${encodeURIComponent(tag)}`;
+    }
+
+    // 動的に描画したボタンを、イベント委譲でまとめて処理します。
+    app.addEventListener("click", event => {
+      const target = event.target.closest("[data-action]");
+      if (!target) return;
+      const action = target.dataset.action;
+      if (action === "categories") navigate({ name: "categories" });
+      if (action === "open-category") navigate({ name: "lessonList", category: target.dataset.category });
+      if (action === "open-lesson") navigate({ name: "lesson", lessonId: target.dataset.id });
+      if (action === "review") navigate({ name: "review" });
+      if (action === "bookmarks") navigate({ name: "bookmarks" });
+      if (action === "continue") navigate({ name: "lesson", lessonId: getLesson(progress.lastLesson)?.id || lessons[0].id });
+      if (action === "answer") answerQuiz(target.dataset.lesson, Number(target.dataset.index));
+      if (action === "complete") completeLesson(target.dataset.id);
+      if (action === "toggle-review") toggleReview(target.dataset.id);
+      if (action === "toggle-bookmark") toggleBookmark(target.dataset.id);
+      if (action === "ap-study") openAPStudy(target.dataset.category, target.dataset.tag);
+    });
+
+    backButton.addEventListener("click", goBack);
+    homeButton.addEventListener("click", goHome);
+    renderHome();
+  </script>
+</body>
+</html>
